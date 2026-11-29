@@ -245,13 +245,13 @@ The web app checks every package of every ecosystem in the repository. Each pack
 - A tool marks Denied and Not listed packages at their manifest line, as an error.
 - The answer still names a mode for each ecosystem, for tools released when the web app had one per ecosystem. It is always Enforce now.
 
-An ecosystem can also have a version rule: how far behind its newest version an installed package may be. The web app judges it on the versions the repository installs at its last scan. It sends, for each package it knows, the installed version, the newest version, how far behind it is, a risk level, and whether it breaks the rule.
+The organization can also have a version rule: how far behind its newest version an installed package may be. It applies in every ecosystem whose versions the web app reads. The answer still gives it for each ecosystem, so tools released before do not change. The web app judges it on the versions the repository installs at its last scan. It sends, for each package it knows, the installed version, the newest version, how far behind it is, a risk level, and whether it breaks the rule.
 
 - A tool applies no version rule of its own. A package that breaks the rule and is Allowed is marked at its manifest line, as a Not listed one is. A Denied or Not listed package is marked once, for that.
 - A tool shows the installed version, the newest version and the risk level with the allowlist result. They are the last scan's, not the manifest's on disk.
 - A tool that receives no version rule or no versions shows none. An answer without them is still valid.
 
-Two more rules work on the installed version, and the web app decides them the same way. For each package, it sends whether the version installed is a **denied version** (one its Allow entry names) and whether it is **vulnerable** (it has a known vulnerability of critical or high severity, the ecosystem's vulnerability rule is on, and the organization has not accepted the risk of that version).
+Two more rules work on the installed version, and the web app decides them the same way. For each package, it sends whether the version installed is a **denied version** (one its Allow entry names) and whether it is **vulnerable**. A version is vulnerable when it has a known vulnerability of critical or high severity, the organization's vulnerability rule is on, and the repository has made no decision about that vulnerability. In the web app, each repository decides about a vulnerability on its own: mitigated, risk accepted, or false positive.
 
 - A tool marks an Allowed package at its manifest line when one of them is true, as an error. When several are true, it names one: a denied version first, then vulnerable, then the version rule.
 - A tool that receives neither shows none. An answer without them is still valid.
