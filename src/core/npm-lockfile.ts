@@ -1,5 +1,5 @@
 import { parse as parseYaml } from 'yaml';
-import { baseName, directoryOf, isLockfilePathIn, type LockedPackage, type Lockfile, lockfileForIn, relativeDirectory, uniquePackages } from './lockfile';
+import { addEdge, baseName, directoryOf, isLockfilePathIn, type LockedPackage, type Lockfile, lockfileForIn, packageId, relativeDirectory, uniquePackages } from './lockfile';
 
 /**
  * The installed version of a project's direct npm dependencies, read from its
@@ -60,6 +60,75 @@ function collectV1(dependencies: Record<string, unknown>, found: LockedPackage[]
 
 const NODE_MODULES = 'node_modules/';
 
+/** The dependencies a package-lock entry installs: its own and optional ones (peers are someone else's). */
+function entryDependencyNames(entry: Record<string, unknown>, field: 'dependencies' | 'requires'): string[] {
+  const own = entry[field];
+  const optional = field === 'dependencies' ? entry.optionalDependencies : undefined;
+  return [...(isRecord(own) ? Object.keys(own) : []), ...(isRecord(optional) ? Object.keys(optional) : [])];
+}
+
+/**
+ * Lockfile v2 and v3: an entry at `node_modules/a/node_modules/b` finds a dependency
+ * as Node does: in its own `node_modules`, then in each one above it.
+ */
+function packageLockGraph(packages: Record<string, unknown>): Map<string, string[]> {
+  const idAt = (path: string): string | undefined => {
+    const entry = packages[path];
+    const at = path.lastIndexOf(NODE_MODULES);
+    if (at === -1 || !isRecord(entry) || entry.link === true || !fromRegistry(entry.resolved)) return undefined;
+    const version = plainVersion(entry.version);
+    return version ? packageId(typeof entry.name === 'string' ? entry.name : path.slice(at + NODE_MODULES.length), version) : undefined;
+  };
+  const resolveFrom = (directory: string, name: string): string | undefined => {
+    for (;;) {
+      const candidate = directory ? `${directory}/node_modules/${name}` : `node_modules/${name}`;
+      if (isRecord(packages[candidate])) return candidate;
+      if (directory === '') return undefined;
+      // `node_modules/a/node_modules/b` → `node_modules/a`; `node_modules/a` or a workspace → the root.
+      const parent = directory.lastIndexOf(`/${NODE_MODULES}`);
+      directory = parent === -1 ? '' : directory.slice(0, parent);
+    }
+  };
+  const graph = new Map<string, string[]>();
+  for (const [path, entry] of Object.entries(packages)) {
+    const from = idAt(path);
+    if (!from || !isRecord(entry)) continue;
+    for (const name of entryDependencyNames(entry, 'dependencies')) {
+      const childPath = resolveFrom(path, name);
+      const to = childPath ? idAt(childPath) : undefined;
+      if (to) addEdge(graph, from, to);
+    }
+  }
+  return graph;
+}
+
+function v1Id(key: string, entry: Record<string, unknown>): string | undefined {
+  const version = fromRegistry(entry.resolved) ? plainVersion(entry.version) : undefined;
+  if (!version) return undefined;
+  const real = typeof entry.version === 'string' ? /^npm:(.+)@[^@]+$/.exec(entry.version)?.[1] : undefined;
+  return packageId(real ?? key, version);
+}
+
+/** Lockfile v1: an entry's `requires` resolve to its own nested copies first, then to each level above. */
+function graphV1(dependencies: Record<string, unknown>, above: ReadonlyArray<Record<string, unknown>>, graph: Map<string, string[]>, depth: number): void {
+  if (depth > MAX_V1_DEPTH) return;
+  const levels = [dependencies, ...above];
+  for (const [key, entry] of Object.entries(dependencies)) {
+    if (!isRecord(entry)) continue;
+    const own = isRecord(entry.dependencies) ? entry.dependencies : {};
+    const from = v1Id(key, entry);
+    if (from) {
+      for (const name of entryDependencyNames(entry, 'requires')) {
+        const level = [own, ...levels].find(candidate => isRecord(candidate[name]));
+        const child = level?.[name];
+        const to = isRecord(child) ? v1Id(name, child) : undefined;
+        if (to) addEdge(graph, from, to);
+      }
+    }
+    if (isRecord(entry.dependencies)) graphV1(entry.dependencies, levels, graph, depth + 1);
+  }
+}
+
 function parsePackageLock(lockfilePath: string, text: string): NpmLockfile {
   const lock: unknown = JSON.parse(text);
   if (!isRecord(lock)) throw new Error('Not an npm lockfile.');
@@ -92,6 +161,9 @@ function parsePackageLock(lockfilePath: string, text: string): NpmLockfile {
         }
         return uniquePackages(found);
       },
+      dependencyGraph() {
+        return packageLockGraph(packages);
+      },
     };
   }
 
@@ -107,6 +179,11 @@ function parsePackageLock(lockfilePath: string, text: string): NpmLockfile {
         const found: LockedPackage[] = [];
         collectV1(dependencies, found, 0);
         return uniquePackages(found);
+      },
+      dependencyGraph() {
+        const graph = new Map<string, string[]>();
+        graphV1(dependencies, [], graph, 0);
+        return graph;
       },
     };
   }
@@ -163,6 +240,59 @@ function pnpmPackages(section: string, slashForm: boolean): LockedPackage[] {
   return uniquePackages(found);
 }
 
+/**
+ * A dependency's resolved value inside an entry: `1.2.3(peer@1.0.0)`, `1.2.3_peer@1.0.0`
+ * (before 6), or an alias's real package (`real@2.0.0`, `/real/2.0.0` before 6).
+ */
+function pnpmChildId(name: string, value: string, slashForm: boolean): string | undefined {
+  if (slashForm) {
+    const pkg = value.startsWith('/') ? pnpmPackageOf(value, true) : undefined;
+    if (pkg) return packageId(pkg.name, pkg.version);
+    const version = pnpmVersion(value);
+    return version ? packageId(name, version) : undefined;
+  }
+  if (value.replace(/\(.*$/, '').lastIndexOf('@') > 0) {
+    const pkg = pnpmPackageOf(value, false);
+    return pkg ? packageId(pkg.name, pkg.version) : undefined;
+  }
+  const version = pnpmVersion(value);
+  return version ? packageId(name, version) : undefined;
+}
+
+const PNPM_DEPENDENCY_BLOCKS = new Set(['dependencies', 'optionalDependencies']);
+
+/**
+ * The graph, read by line from the section that holds each package's resolved
+ * dependencies: `snapshots:` (lockfile 9) or `packages:` (before). An entry key is
+ * indented by 2 spaces, its `dependencies:` block by 4, and each dependency by 6.
+ */
+function pnpmGraph(section: string, slashForm: boolean): Map<string, string[]> {
+  const graph = new Map<string, string[]>();
+  let from: string | undefined;
+  let inBlock = false;
+  for (const line of section.split(/\r?\n/).slice(1)) {
+    if (line !== '' && !line.startsWith(' ') && !line.startsWith('#')) break;
+    // A snapshot without dependencies is one line: `  name@1.0.0: {}`.
+    if (/^ {2}\S/.test(line)) {
+      const key = /^ {2}(['"]?)([^\s'"].*?)\1:\s*(?:\{\})?\s*$/.exec(line);
+      const pkg = key ? pnpmPackageOf(key[2]!, slashForm) : undefined;
+      from = pkg ? packageId(pkg.name, pkg.version) : undefined;
+      inBlock = false;
+      continue;
+    }
+    const block = /^ {4}(\S+?):\s*(.*)$/.exec(line);
+    if (block) {
+      inBlock = block[2] === '' && PNPM_DEPENDENCY_BLOCKS.has(block[1]!);
+      continue;
+    }
+    const dependency = inBlock && from ? /^ {6}(['"]?)([^\s'"].*?)\1:\s*(['"]?)(\S+?)\3\s*$/.exec(line) : null;
+    if (!dependency) continue;
+    const to = pnpmChildId(dependency[2]!, dependency[4]!, slashForm);
+    if (to) addEdge(graph, from!, to);
+  }
+  return graph;
+}
+
 function parsePnpmLock(lockfilePath: string, text: string): NpmLockfile {
   // The direct dependencies come before the `packages:` section, which is most of the file.
   const end = text.search(/^packages:/m);
@@ -192,6 +322,12 @@ function parsePnpmLock(lockfilePath: string, text: string): NpmLockfile {
     packages() {
       return end === -1 ? [] : pnpmPackages(text.slice(end), slashForm);
     },
+    dependencyGraph() {
+      // Lockfile 9 moved each package's resolved dependencies to `snapshots:`.
+      const snapshots = text.search(/^snapshots:/m);
+      const start = snapshots === -1 ? end : snapshots;
+      return start === -1 ? new Map() : pnpmGraph(text.slice(start), slashForm);
+    },
   };
 }
 
@@ -206,24 +342,42 @@ function unquote(value: string): string {
  */
 function parseYarnLock(text: string): NpmLockfile {
   if (!text.includes('# yarn lockfile v1') && !/^__metadata:/m.test(text)) throw new Error('Not a Yarn lockfile.');
-  const versions = new Map<string, string>();
-  const installed: LockedPackage[] = [];
-  let keys: string[] = [];
+  // Each entry: the keys that resolved to it, its version, and its dependencies as
+  // `name@range` keys (the same shape as the entries' keys, so they find them).
+  const entries: Array<{ keys: string[], version?: string, dependencies: string[] }> = [];
+  let entry: typeof entries[number] | undefined;
+  let inBlock = false;
   for (const line of text.split(/\r?\n/)) {
     if (line === '' || line.startsWith('#')) continue;
     if (!line.startsWith(' ')) {
-      keys = line.endsWith(':') ? line.slice(0, -1).split(/,\s*/).map(unquote) : [];
+      entry = line.endsWith(':') ? { keys: line.slice(0, -1).split(/,\s*/).map(unquote), dependencies: [] } : undefined;
+      if (entry) entries.push(entry);
+      inBlock = false;
       continue;
     }
-    const match = /^ {2}version:? "?([^"\s]+)"?$/.exec(line);
-    if (!match) continue;
-    const version = plainVersion(match[1]);
-    if (version) {
-      for (const key of keys) versions.set(key, version);
-      const name = keys[0] === undefined ? undefined : yarnRegistryName(keys[0]);
-      if (name) installed.push({ name, version });
+    if (!entry) continue;
+    if (/^ {2}\S/.test(line)) {
+      const version = /^ {2}version:? "?([^"\s]+)"?$/.exec(line);
+      if (version) entry.version = plainVersion(version[1]);
+      // v1 `dependencies:`, Berry `dependencies:` too; peers are someone else's.
+      inBlock = /^ {2}(?:dependencies|optionalDependencies):\s*$/.test(line);
+      continue;
     }
-    keys = [];
+    // v1 `    name "range"`; Berry `    name: "npm:range"`.
+    const dependency = inBlock ? /^ {4}"?([^"\s:]+(?:\/[^"\s:]+)?)"?:?\s+"?([^"]+?)"?\s*$/.exec(line) : null;
+    if (dependency) entry.dependencies.push(`${dependency[1]}@${dependency[2]}`);
+  }
+
+  const versions = new Map<string, string>();
+  const idByKey = new Map<string, string>();
+  const installed: LockedPackage[] = [];
+  for (const { keys, version } of entries) {
+    if (!version) continue;
+    for (const key of keys) versions.set(key, version);
+    const name = keys[0] === undefined ? undefined : yarnRegistryName(keys[0]);
+    if (!name) continue;
+    installed.push({ name, version });
+    for (const key of keys) idByKey.set(key, packageId(name, version));
   }
   return {
     resolve(_manifestPath, name, versionSpec) {
@@ -232,6 +386,19 @@ function parseYarnLock(text: string): NpmLockfile {
     },
     packages() {
       return uniquePackages(installed);
+    },
+    dependencyGraph() {
+      const graph = new Map<string, string[]>();
+      for (const { keys, dependencies } of entries) {
+        const from = keys[0] === undefined ? undefined : idByKey.get(keys[0]);
+        if (!from) continue;
+        for (const dependency of dependencies) {
+          // Berry writes a dependency's range without `npm:` when the key has it.
+          const to = idByKey.get(dependency) ?? idByKey.get(dependency.replace(/@(?!npm:)([^@]*)$/, '@npm:$1'));
+          if (to) addEdge(graph, from, to);
+        }
+      }
+      return graph;
     },
   };
 }

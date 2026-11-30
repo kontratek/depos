@@ -24,6 +24,25 @@ export interface Lockfile {
    * Undefined for a reader that does not list them yet.
    */
   packages?(): LockedPackage[];
+  /**
+   * What each installed package depends on, by `packageId`: each package's
+   * dependencies (optional ones too) as the lockfile resolved them. Peer
+   * dependencies, workspace packages, links, and git or file sources are left
+   * out. Undefined for a reader that does not read them yet.
+   */
+  dependencyGraph?(): ReadonlyMap<string, readonly string[]>;
+}
+
+/** A package's key in `dependencyGraph`: `name@version`. */
+export function packageId(name: string, version: string): string {
+  return `${name}@${version}`;
+}
+
+/** Adds an edge once. */
+export function addEdge(graph: Map<string, string[]>, from: string, to: string): void {
+  const children = graph.get(from);
+  if (!children) graph.set(from, [to]);
+  else if (!children.includes(to)) children.push(to);
 }
 
 /** Each name and version once, in the order first seen. */
