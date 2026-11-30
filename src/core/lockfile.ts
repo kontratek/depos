@@ -1,15 +1,39 @@
 /**
  * What every lockfile reader has in common. A lockfile adds a version to a
  * dependency a manifest declares; it never adds a dependency, so lockfiles are
- * not part of the notes format. Transitive packages are not read.
+ * not part of the notes format. A reader that can also lists every package the
+ * lockfile installs (`packages`), so a caller can tell the transitive ones from
+ * those a manifest declares.
  *
  * One reader per ecosystem (`npm-lockfile.ts`, `python-lockfile.ts`); finding
  * the file that covers a manifest is the same work for all of them.
  */
 
+/** One package a lockfile installs from its registry, at one version. */
+export interface LockedPackage {
+  name: string
+  version: string
+}
+
 export interface Lockfile {
   /** The installed version, or undefined when the lockfile does not give one for this dependency. */
   resolve(manifestPath: string, name: string, versionSpec: string | undefined): string | undefined;
+  /**
+   * Every package the lockfile installs from the registry, direct or not, once per
+   * version. Workspace packages, links, and git or file sources are left out.
+   * Undefined for a reader that does not list them yet.
+   */
+  packages?(): LockedPackage[];
+}
+
+/** Each name and version once, in the order first seen. */
+export function uniquePackages(packages: Iterable<LockedPackage>): LockedPackage[] {
+  const seen = new Map<string, LockedPackage>();
+  for (const pkg of packages) {
+    const key = `${pkg.name}@${pkg.version}`;
+    if (!seen.has(key)) seen.set(key, pkg);
+  }
+  return [...seen.values()];
 }
 
 export function baseName(path: string): string {
