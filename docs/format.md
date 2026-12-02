@@ -247,13 +247,13 @@ The web app checks every package of every ecosystem in the repository. Each pack
 
 The organization can also have a version rule: how far behind its newest version an installed package may be. It applies in every ecosystem whose versions the web app reads. The answer still gives it for each ecosystem, so tools released before do not change. The web app judges it on the versions the repository installs at its last scan. It sends, for each package it knows, the installed version, the newest version, how far behind it is, a risk level, and whether it breaks the rule.
 
-- A tool applies no version rule of its own. An Allowed package that breaks the rule is marked at its manifest line.
+- A tool applies no version rule of its own. An installed version that breaks the rule is marked at its manifest line.
 - A tool shows the installed version, the newest version and the risk level with the allowlist result. They are the last scan's, not the manifest's on disk.
 - A tool that receives no version rule or no versions shows none. An answer without them is still valid.
 
 Two more rules work on the installed version, and the web app decides them the same way. For each package, it sends whether the version installed is a **denied version** (one its Allow entry names) and whether it is **vulnerable**. A version is vulnerable when it has a known vulnerability of critical or high severity, the organization's vulnerability rule is on, and the repository has made no decision about that vulnerability. In the web app, each repository decides about a vulnerability on its own: mitigated, risk accepted, or false positive.
 
-- A tool marks an Allowed package at its manifest line when one of them is true, as an error. When several are true, it names one: a denied version first, then vulnerable, then the version rule.
+- A tool marks the manifest line as an error when any flag is true. A package denial takes precedence, followed by a denied version, a vulnerable version, and an outdated version.
 - A tool that receives neither shows none. An answer without them is still valid.
 
 ### Local copy

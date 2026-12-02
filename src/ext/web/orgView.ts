@@ -67,14 +67,14 @@ export interface OrgPayload {
   openWeb: string;
 }
 
-/** The badge of an Allowed package whose installed version breaks a rule. */
+/** The badge of a package whose installed version breaks a rule. */
 const VERSION_BADGE: Record<VersionViolation, [OrgPayload['tone'], string]> = {
   deniedVersion: ['denied', S.orgResultDeniedVersion],
   vulnerable: ['denied', S.orgResultVulnerable],
   outdated: ['outdated', S.orgResultOutdated],
 };
 
-/** The hover line of an Allowed package whose installed version breaks a rule. */
+/** The hover line of a package whose installed version breaks a rule. */
 const VERSION_LINE: Record<VersionViolation, string> = {
   deniedVersion: S.orgDeniedVersionLine,
   vulnerable: S.orgVulnerableLine,
@@ -82,7 +82,7 @@ const VERSION_LINE: Record<VersionViolation, string> = {
 };
 
 /**
- * The allowlist result, or what an Allowed package's installed version breaks
+ * The allowlist result, or what a package's installed version breaks
  * (Denied version, Vulnerable, Outdated). In an ecosystem that is not audited,
  * the risk level, or just "Depos".
  */

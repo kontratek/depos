@@ -167,7 +167,7 @@ public sealed class OrgSync
         return (result, layer.Data.OrgName);
     }
 
-    /// <summary>What an Allowed package's installed version breaks, with its versions; null when it breaks nothing.</summary>
+    /// <summary>What a package's installed version breaks, with its versions; null when it breaks nothing.</summary>
     public (VersionViolation Violation, OrgPackageVersion Version)? VersionViolationOf(string manifestPath, string name)
     {
         if (EcosystemOf(manifestPath) is not { } ecosystem) return null;

@@ -60,7 +60,7 @@ public static class DeposStrings
     public static string OrgVulnerable(string name, string org) =>
         $"The installed version of {name} has a known vulnerability of critical or high severity. The vulnerability rule of {org} does not allow this.";
 
-    /// <summary>The badge of an Allowed package whose installed version breaks a rule.</summary>
+    /// <summary>The badge of a package whose installed version breaks a rule.</summary>
     public static string OrgVersionViolationResult(VersionViolation violation) => violation switch
     {
         VersionViolation.DeniedVersion => "Denied version",
@@ -68,7 +68,7 @@ public static class DeposStrings
         _ => OrgResultOutdated,
     };
 
-    /// <summary>The Quick Info line of an Allowed package whose installed version breaks a rule.</summary>
+    /// <summary>The Quick Info line of a package whose installed version breaks a rule.</summary>
     public static string OrgVersionViolationLine(VersionViolation violation) => violation switch
     {
         VersionViolation.DeniedVersion => "Installed version: denied",

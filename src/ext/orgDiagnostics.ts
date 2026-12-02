@@ -11,8 +11,8 @@ import type { OrgContext } from './web/orgContext';
  * - Allowlist results at the manifest line: Denied packages get a warning in
  *   Audit and an error in Enforce. Packages waiting for review show their status in package information. The
  *   result is looked up locally, so an edit that is not pushed yet is judged at once.
- * - An Allowed package whose installed version Depos says is denied, vulnerable, or
- *   past the version rule, the same way, naming the worst. Its version is the one of
+ * - An installed version that Depos says breaks a policy rule gets a diagnostic.
+ *   The message names the most severe finding. Its version is the one of
  *   Depos's last scan, so an unpushed update does not clear it.
  * - In org mode, an error at the top of a notes file: it is no longer used and should
  *   be deleted.

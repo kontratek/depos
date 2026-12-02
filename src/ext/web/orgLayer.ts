@@ -19,7 +19,7 @@ export type PolicyMode = 'audit' | 'enforce';
 export type VersionRule = 'off' | 'major' | 'any';
 export type UpdateKind = 'current' | 'patch' | 'minor' | 'major' | 'ahead';
 export type RiskLevel = 'high' | 'medium' | 'low' | 'unknown';
-/** What an Allowed package's installed version breaks, the worst first. */
+/** What a package's installed version breaks, the worst first. */
 export type VersionViolation = 'deniedVersion' | 'vulnerable' | 'outdated';
 
 export interface OrgDecision {
@@ -167,12 +167,13 @@ export class OrgLayer {
   }
 
   /**
-   * What an Allowed package's installed version breaks, marked at its line: a denied
+   * What a package's installed version breaks, marked at its line: a denied
    * version first, then a vulnerable one, then the version rule. A Denied or Not
    * listed package is marked for that, once, as Depos counts it.
    */
   versionViolation(ecosystem: ManifestKind, name: string): VersionViolation | undefined {
-    if (this.result(ecosystem, name)?.kind !== 'allowed') return undefined;
+    const result = this.result(ecosystem, name);
+    if (!result || result.kind === 'denied') return undefined;
     const version = this.version(ecosystem, name);
     if (version?.deniedVersion) return 'deniedVersion';
     if (version?.vulnerable) return 'vulnerable';

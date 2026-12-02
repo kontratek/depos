@@ -47,7 +47,7 @@ data class OrgPackageVersion(
     val vulnerable: Boolean = false,
 )
 
-/** What an Allowed package's installed version breaks, the worst first. */
+/** What a package's installed version breaks, the worst first. */
 enum class VersionViolation { DENIED_VERSION, VULNERABLE, OUTDATED }
 
 data class OrgContextData(
@@ -184,12 +184,13 @@ class OrgLayer(val data: OrgContextData) {
         versions[DeposJson.lookupKey(ecosystem.id, ManifestRegistry.normalizeName(name, ecosystem))]
 
     /**
-     * What an Allowed package's installed version breaks, marked at its line: a denied
+     * What a package's installed version breaks, marked at its line: a denied
      * version first, then a vulnerable one, then the version rule. A Denied or Not
      * listed package is marked for that, once, as Depos counts it.
      */
     fun versionViolation(ecosystem: ManifestKind, name: String): VersionViolation? {
-        if (result(ecosystem, name)?.kind != OrgResult.Kind.ALLOWED) return null
+        val result = result(ecosystem, name) ?: return null
+        if (result.kind == OrgResult.Kind.DENIED) return null
         val version = version(ecosystem, name) ?: return null
         return when {
             version.deniedVersion -> VersionViolation.DENIED_VERSION
@@ -212,7 +213,7 @@ data class OrgView(
     val result: String?,
     /** The installed and newest version at Depos's last scan, when Depos knows one. */
     val version: String?,
-    /** Allowed, but its installed version is denied, vulnerable or past the version rule: the worst one. */
+    /** Its installed version is denied, vulnerable or past the version rule: the worst one. */
     val versionViolation: VersionViolation?,
     val risk: String?,
     /** "High", "Medium", "Low" or "Unknown". */

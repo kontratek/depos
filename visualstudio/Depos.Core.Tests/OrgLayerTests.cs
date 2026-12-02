@@ -141,12 +141,21 @@ public sealed class OrgLayerTests
     }
 
     [TestMethod]
-    public void OnlyAnAllowedPackageIsMarkedForTheVersionRule()
+    public void TheVersionRuleDoesNotDuplicateAPackageDenial()
     {
         var layer = new OrgLayer(OrgLayers.Parse(DeposJson.Parse(Versioned()))!);
         Assert.AreEqual(VersionViolation.Outdated, layer.VersionViolationOf("nuget", "Serilog"));
         Assert.IsNull(layer.VersionViolationOf("nuget", "left-pad"));
         Assert.IsNull(layer.VersionViolationOf("nuget", "Polly"));
+    }
+
+    [TestMethod]
+    public void AnUnreviewedPackageCanBreakTheVersionRule()
+    {
+        const string packages = """[{"ecosystem":"nuget","noteKey":"polly","installedVersion":"7.0.0","latestVersion":"8.0.0","updateKind":"major","outdated":true,"risk":null}]""";
+        var layer = new OrgLayer(OrgLayers.Parse(DeposJson.Parse(Versioned(packages)))!);
+        Assert.AreEqual(OrgResultKind.Unlisted, layer.Result("nuget", "Polly")?.Kind);
+        Assert.AreEqual(VersionViolation.Outdated, layer.VersionViolationOf("nuget", "Polly"));
     }
 
     [TestMethod]

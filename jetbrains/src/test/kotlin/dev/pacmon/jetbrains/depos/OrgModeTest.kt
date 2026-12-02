@@ -39,6 +39,7 @@ class OrgModeTest : BasePlatformTestCase() {
           |{"noteKey":"left-pad","decision":"deny"}]}],
           |"packages":[
           |{"ecosystem":"npm","noteKey":"express","installedVersion":"4.18.2","latestVersion":"5.1.0","updateKind":"major","outdated":true,"risk":null},
+          |{"ecosystem":"npm","noteKey":"react","installedVersion":"18.2.0","latestVersion":"19.0.0","updateKind":"major","outdated":true,"risk":null},
           |{"ecosystem":"npm","noteKey":"left-pad","installedVersion":"1.0.0","latestVersion":"2.0.0","updateKind":"major","outdated":true,"risk":null}]}""".trimMargin(),
     ))!!)
 
@@ -47,7 +48,7 @@ class OrgModeTest : BasePlatformTestCase() {
         OrgContext.getInstance(project).setForTest(root, "https://depos.example.com", repo, copy(canEdit), layer(mode))
     }
 
-    private val packageJson = """{ "dependencies": { "express": "^4", "left-pad": "^1", "react": "^18" } }"""
+    private val packageJson = """{ "dependencies": { "express": "^4", "left-pad": "^1", "react": "^18", "lodash": "^4" } }"""
 
     fun testTheNoteComesFromTheOrgNotesNotTheFile() {
         myFixture.addFileToProject(".depos/DEPENDENCY-NOTES.md", "# Dependency Notes\n\n## express\n\nFrom the file.\n")
@@ -79,6 +80,7 @@ class OrgModeTest : BasePlatformTestCase() {
             found,
             "left-pad is denied in Kontra." to HighlightSeverity.ERROR,
             "express 4.18.2 is a major version behind the newest version, 5.1.0. The version rule of Kontra does not allow this." to HighlightSeverity.ERROR,
+            "react 18.2.0 is a major version behind the newest version, 19.0.0. The version rule of Kontra does not allow this." to HighlightSeverity.ERROR,
         )
     }
 
@@ -89,6 +91,7 @@ class OrgModeTest : BasePlatformTestCase() {
             found,
             "left-pad is denied in Kontra." to HighlightSeverity.WARNING,
             "express 4.18.2 is a major version behind the newest version, 5.1.0. The version rule of Kontra does not allow this." to HighlightSeverity.WARNING,
+            "react 18.2.0 is a major version behind the newest version, 19.0.0. The version rule of Kontra does not allow this." to HighlightSeverity.WARNING,
         )
     }
 

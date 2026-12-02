@@ -162,6 +162,12 @@ describe('OrgLayer', () => {
     expect(marked.versionViolation('npm', 'left-pad')).toBeUndefined();
   });
 
+  it('reports a version violation independently from a pending package decision', () => {
+    const layer = new OrgLayer(answer({ packages: [version('lodash', { outdated: true })] }));
+    expect(layer.result('npm', 'lodash')?.kind).toBe('unlisted');
+    expect(layer.versionViolation('npm', 'lodash')).toBe('outdated');
+  });
+
   it('reads a copy saved before the version rule', () => {
     const saved = answer();
     delete saved.packages;

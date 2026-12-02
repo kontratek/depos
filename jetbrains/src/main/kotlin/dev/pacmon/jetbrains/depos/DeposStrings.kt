@@ -59,14 +59,14 @@ object DeposStrings {
     fun orgVulnerable(name: String, org: String): String =
         "The installed version of $name has a known vulnerability of critical or high severity. The vulnerability rule of $org does not allow this."
 
-    /** The badge of an Allowed package whose installed version breaks a rule. */
+    /** The badge of a package whose installed version breaks a rule. */
     fun orgVersionViolationResult(violation: VersionViolation): String = when (violation) {
         VersionViolation.DENIED_VERSION -> "Denied version"
         VersionViolation.VULNERABLE -> "Vulnerable"
         VersionViolation.OUTDATED -> orgResultOutdated
     }
 
-    /** The quick documentation line of an Allowed package whose installed version breaks a rule. */
+    /** The quick documentation line of a package whose installed version breaks a rule. */
     fun orgVersionViolationLine(violation: VersionViolation): String = when (violation) {
         VersionViolation.DENIED_VERSION -> "Installed version: denied"
         VersionViolation.VULNERABLE -> "Installed version: known critical or high vulnerability"
