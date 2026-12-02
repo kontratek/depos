@@ -111,9 +111,9 @@ describe('OrgLayer', () => {
     expect(layer.result('npm', 'left-pad')).toEqual({ kind: 'denied', mode: 'enforce' });
   });
 
-  it('treats any other package of a governed ecosystem as Not listed', () => {
+  it('treats any other package of a governed ecosystem as Not reviewed', () => {
     expect(layer.result('npm', 'lodash')).toEqual({ kind: 'unlisted', mode: 'enforce' });
-    expect(isViolation(layer.result('npm', 'lodash'))).toBe(true);
+    expect(isViolation(layer.result('npm', 'lodash'))).toBe(false);
   });
 
   it('shows nothing for an ecosystem that is not audited', () => {
@@ -185,8 +185,8 @@ describe('orgView', () => {
     });
   });
 
-  it('shows Not listed', () => {
-    expect(orgView(org, 'npm', 'lodash', time)?.allowlist).toEqual({ tone: 'unlisted', result: 'Not listed' });
+  it('shows Not reviewed', () => {
+    expect(orgView(org, 'npm', 'lodash', time)?.allowlist).toEqual({ tone: 'unlisted', result: 'Not reviewed' });
   });
 
   it('says when the version rule is not met, with the versions and the risk', () => {

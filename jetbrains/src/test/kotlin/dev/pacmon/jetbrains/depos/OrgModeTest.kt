@@ -72,13 +72,12 @@ class OrgModeTest : BasePlatformTestCase() {
             .map { it.description to it.severity }
     }
 
-    fun testEnforceMarksDeniedUnlistedAndOutdatedPackagesAsErrors() {
+    fun testEnforceMarksDeniedAndOutdatedPackagesAsErrors() {
         orgMode("enforce")
         val found = highlights(HighlightSeverity.WARNING)
         assertSameElements(
             found,
             "left-pad is denied in Kontra." to HighlightSeverity.ERROR,
-            "react is not listed in the allowlist of Kontra." to HighlightSeverity.ERROR,
             "express 4.18.2 is a major version behind the newest version, 5.1.0. The version rule of Kontra does not allow this." to HighlightSeverity.ERROR,
         )
     }
@@ -89,7 +88,6 @@ class OrgModeTest : BasePlatformTestCase() {
         assertSameElements(
             found,
             "left-pad is denied in Kontra." to HighlightSeverity.WARNING,
-            "react is not listed in the allowlist of Kontra." to HighlightSeverity.WARNING,
             "express 4.18.2 is a major version behind the newest version, 5.1.0. The version rule of Kontra does not allow this." to HighlightSeverity.WARNING,
         )
     }

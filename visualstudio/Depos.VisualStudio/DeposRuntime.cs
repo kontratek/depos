@@ -654,7 +654,7 @@ internal sealed class DeposRuntime : IDisposable
 
     /// <summary>
     /// What is wrong in an open file: lint findings in a notes file, the notice on
-    /// a notes file Depos replaces, and Denied or Not listed packages of a manifest
+    /// a notes file Depos replaces, and denied packages in a manifest
     /// in org mode. The squiggles and the Error List both show it.
     /// </summary>
     public IReadOnlyList<DeposProblem> Problems(ITextBuffer buffer, ITextSnapshot snapshot)
@@ -711,11 +711,6 @@ internal sealed class DeposRuntime : IDisposable
             {
                 message = DeposStrings.OrgDenied(dependency.DisplayName, allowlist.OrgName);
                 code = "org-denied";
-            }
-            else if (allowlist.Result.Kind == OrgResultKind.Unlisted)
-            {
-                message = DeposStrings.OrgUnlisted(dependency.DisplayName, allowlist.OrgName);
-                code = "org-not-listed";
             }
             else if (Depos.Sync.VersionViolationOf(path, dependency.NoteKey) is { Violation: VersionViolation.DeniedVersion })
             {

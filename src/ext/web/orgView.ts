@@ -7,7 +7,7 @@ export interface OrgView {
   /** Undefined when the package's ecosystem is not audited. */
   allowlist?: {
     tone: 'allowed' | 'denied' | 'unlisted';
-    /** "Allowed", "Denied" or "Not listed". */
+    /** "Allowed", "Denied" or "Not reviewed". */
     result: string;
   };
   /** The installed and newest version at Depos's last scan, when Depos knows one. */

@@ -192,7 +192,7 @@ export function dependencyPagePath(base: string, ecosystem: ManifestKind, name: 
   return `${base}/${encodeURIComponent(ecosystem)}/${encoded}`;
 }
 
-/** A violation is shown at the manifest line: Denied or Not listed. */
+/** Whether the package decision is a violation. */
 export function isViolation(result: OrgResult | undefined): boolean {
-  return result?.kind === 'denied' || result?.kind === 'unlisted';
+  return result?.kind === 'denied';
 }

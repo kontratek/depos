@@ -61,8 +61,8 @@ public enum OrgResultKind
 
 public sealed record OrgResult(OrgResultKind Kind, PolicyMode Mode)
 {
-    /// <summary>A violation is shown at the manifest line: Denied or Not listed.</summary>
-    public bool IsViolation => Kind != OrgResultKind.Allowed;
+    /// <summary>Whether the package decision is a violation.</summary>
+    public bool IsViolation => Kind == OrgResultKind.Denied;
 }
 
 /// <summary>
@@ -219,7 +219,7 @@ public sealed class OrgLayer
     /// </summary>
     public VersionViolation? VersionViolationOf(string ecosystem, string name)
     {
-        if (Result(ecosystem, name)?.Kind != OrgResultKind.Allowed || Version(ecosystem, name) is not { } version) return null;
+        if (Result(ecosystem, name)?.Kind == OrgResultKind.Denied || Version(ecosystem, name) is not { } version) return null;
         if (version.DeniedVersion) return VersionViolation.DeniedVersion;
         if (version.Vulnerable) return VersionViolation.Vulnerable;
         return version.Outdated ? VersionViolation.Outdated : null;

@@ -8,8 +8,8 @@ import type { OrgContext } from './web/orgContext';
 /**
  * What org data says in the editor's Problems (docs/format.md, "The organization layer"):
  *
- * - Allowlist results at the manifest line: Denied and Not listed only, a warning in
- *   Audit and an error in Enforce. Allowed and not-audited packages stay quiet. The
+ * - Allowlist results at the manifest line: Denied packages get a warning in
+ *   Audit and an error in Enforce. Packages waiting for review show their status in package information. The
  *   result is looked up locally, so an edit that is not pushed yet is judged at once.
  * - An Allowed package whose installed version Depos says is denied, vulnerable, or
  *   past the version rule, the same way, naming the worst. Its version is the one of
@@ -81,9 +81,6 @@ export class OrgDiagnostics implements vscode.Disposable {
       if (result.kind === 'denied') {
         message = S.orgDenied(dep.displayName, orgName);
         code = 'org-denied';
-      } else if (result.kind === 'unlisted') {
-        message = S.orgUnlisted(dep.displayName, orgName);
-        code = 'org-not-listed';
       } else if (violation === 'deniedVersion') {
         message = S.orgDeniedVersion(dep.displayName, orgName);
         code = 'org-denied-version';

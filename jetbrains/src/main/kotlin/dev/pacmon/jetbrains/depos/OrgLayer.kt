@@ -63,8 +63,8 @@ data class OrgContextData(
 data class OrgResult(val kind: Kind, val mode: PolicyMode) {
     enum class Kind { ALLOWED, DENIED, UNLISTED }
 
-    /** A violation is shown at the manifest line: Denied or Not listed. */
-    val isViolation: Boolean get() = kind != Kind.ALLOWED
+    /** Whether the package decision is a violation. */
+    val isViolation: Boolean get() = kind == Kind.DENIED
 }
 
 object OrgLayers {
@@ -208,7 +208,7 @@ class OrgLayer(val data: OrgContextData) {
 data class OrgView(
     /** null when the package's ecosystem is not audited. */
     val kind: OrgResult.Kind?,
-    /** "Allowed", "Denied" or "Not listed"; null when not audited. */
+    /** "Allowed", "Denied" or "Not reviewed"; null when not audited. */
     val result: String?,
     /** The installed and newest version at Depos's last scan, when Depos knows one. */
     val version: String?,

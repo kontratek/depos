@@ -70,7 +70,7 @@ organizations works in org mode:
   or changed; a bar above it and the Error List say it is no longer used.
 - Organization admins edit the notes in the tool window and the change goes to
   Depos; other members read them.
-- Denied and Not listed packages are marked at their line and listed in the
+- Denied packages are marked at their line and listed in the
   Error List: a warning in Audit, an error in Enforce. Quick Info and the note
   editor show the result and **Open in Depos**.
 - A copy stays on your machine, refreshed at start, when Visual Studio gets

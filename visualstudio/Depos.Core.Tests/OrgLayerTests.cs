@@ -70,7 +70,7 @@ public sealed class OrgLayerTests
     {
         var result = Layer().Result("nuget", "Polly");
         Assert.AreEqual(new OrgResult(OrgResultKind.Unlisted, PolicyMode.Enforce), result);
-        Assert.IsTrue(result!.IsViolation);
+        Assert.IsFalse(result!.IsViolation);
     }
 
     [TestMethod]
@@ -101,7 +101,7 @@ public sealed class OrgLayerTests
         Assert.AreEqual("Allowlist: Allowed", allowed.Tooltip());
 
         var unlisted = OrgView.Of(Layer(), "https://depos.example.com", received, "nuget", "Polly", _ => "10:00")!;
-        Assert.AreEqual("Allowlist: Not listed", unlisted.Line());
+        Assert.AreEqual("Allowlist: Not reviewed", unlisted.Line());
 
         Assert.IsNull(OrgView.Of(Layer(), "https://depos.example.com", received, "cargo", "serde", _ => "10:00"));
     }
