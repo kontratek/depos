@@ -239,21 +239,21 @@ A section written later in file mode becomes a candidate again. It does not chan
 
 ### Allowlist results
 
-The web app checks every package of every ecosystem in the repository. Each package is Allowed, Denied or Not listed in each repository.
+The web app checks every package of every ecosystem in the repository. Each package is Allowed, Denied or Not reviewed in each repository.
 
-- The web app decides each result. A tool applies no allowlist rules of its own. It receives the decided packages of the folder's repository and treats every other package as Not listed. A Composer platform requirement (`php`, `ext-*`, `lib-*`, Composer's APIs) is not a package: it has no result, and no mark.
-- A tool marks Denied and Not listed packages at their manifest line, as an error.
+- The web app decides each result. A tool applies no allowlist rules of its own. It receives the decided packages of the folder's repository and treats every other package as Not reviewed. A Composer platform requirement (`php`, `ext-*`, `lib-*`, Composer's APIs) is not a package: it has no result, and no mark.
+- A tool marks Denied packages at their manifest line as errors. Packages waiting for a decision show Not reviewed in the package information.
 - The answer still names a mode for each ecosystem, for tools released when the web app had one per ecosystem. It is always Enforce now.
 
 The organization can also have a version rule: how far behind its newest version an installed package may be. It applies in every ecosystem whose versions the web app reads. The answer still gives it for each ecosystem, so tools released before do not change. The web app judges it on the versions the repository installs at its last scan. It sends, for each package it knows, the installed version, the newest version, how far behind it is, a risk level, and whether it breaks the rule.
 
-- A tool applies no version rule of its own. A package that breaks the rule and is Allowed is marked at its manifest line, as a Not listed one is. A Denied or Not listed package is marked once, for that.
+- A tool applies no version rule of its own. An installed version that breaks the rule is marked at its manifest line.
 - A tool shows the installed version, the newest version and the risk level with the allowlist result. They are the last scan's, not the manifest's on disk.
 - A tool that receives no version rule or no versions shows none. An answer without them is still valid.
 
 Two more rules work on the installed version, and the web app decides them the same way. For each package, it sends whether the version installed is a **denied version** (one its Allow entry names) and whether it is **vulnerable**. A version is vulnerable when it has a known vulnerability of critical or high severity, the organization's vulnerability rule is on, and the repository has made no decision about that vulnerability. In the web app, each repository decides about a vulnerability on its own: mitigated, risk accepted, or false positive.
 
-- A tool marks an Allowed package at its manifest line when one of them is true, as an error. When several are true, it names one: a denied version first, then vulnerable, then the version rule.
+- A tool marks the manifest line as an error when any flag is true. A package denial takes precedence, followed by a denied version, a vulnerable version, and an outdated version.
 - A tool that receives neither shows none. An answer without them is still valid.
 
 ### Local copy
@@ -275,7 +275,7 @@ The tools:
 |---|---|---|
 | `get_dependency_note` | ecosystem, package name | The note of the package for this repository, or nothing. |
 | `list_dependency_notes` | ecosystem (optional) | The notes for this repository. |
-| `check_package` | ecosystem, package name | The package's allowlist result in the web app: Allowed, Denied, Not listed, or Not audited. Also its installed and newest version, its risk level, and whether it breaks the version rule, is a denied version, or is vulnerable, when the web app knows them. |
+| `check_package` | ecosystem, package name | The package's allowlist result in the web app: Allowed, Denied, Not reviewed, or Not audited. Also its installed and newest version, its risk level, and whether it breaks the version rule, is a denied version, or is vulnerable, when the web app knows them. |
 | `set_agent_fields` | ecosystem, package name, fields | Replaces the agent fields of the note. Adds the note when there is none. Admins only. |
 
 `AGENT-RULES.md` tells agents to use these tools when they have them.

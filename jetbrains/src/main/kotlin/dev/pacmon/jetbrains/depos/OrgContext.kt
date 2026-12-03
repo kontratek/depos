@@ -181,7 +181,7 @@ class OrgContext(private val project: Project) : Disposable {
         return result to layer.data.orgName
     }
 
-    /** What an Allowed package's installed version breaks, with its versions; null when it breaks nothing. */
+    /** What a package's installed version breaks, with its versions; null when it breaks nothing. */
     fun versionViolation(manifest: VirtualFile, name: String): Pair<VersionViolation, OrgPackageVersion>? {
         val kind = ManifestRegistry.forPath(manifest.path)?.kind ?: return null
         val layer = synchronized(lock) { folderKeyFor(manifest.path)?.let(folders::get)?.layer } ?: return null

@@ -52,7 +52,6 @@ public static class DeposStrings
 
     // Allowlist.
     public static string OrgDenied(string name, string org) => $"{name} is denied in {org}.";
-    public static string OrgUnlisted(string name, string org) => $"{name} is not listed in the allowlist of {org}.";
     public static string OrgOutdated(string name, string org, string installed, string latest, string behind) =>
         $"{name} {installed} is {behind} behind the newest version, {latest}. The version rule of {org} does not allow this.";
     public const string OrgResultOutdated = "Outdated";
@@ -61,7 +60,7 @@ public static class DeposStrings
     public static string OrgVulnerable(string name, string org) =>
         $"The installed version of {name} has a known vulnerability of critical or high severity. The vulnerability rule of {org} does not allow this.";
 
-    /// <summary>The badge of an Allowed package whose installed version breaks a rule.</summary>
+    /// <summary>The badge of a package whose installed version breaks a rule.</summary>
     public static string OrgVersionViolationResult(VersionViolation violation) => violation switch
     {
         VersionViolation.DeniedVersion => "Denied version",
@@ -69,7 +68,7 @@ public static class DeposStrings
         _ => OrgResultOutdated,
     };
 
-    /// <summary>The Quick Info line of an Allowed package whose installed version breaks a rule.</summary>
+    /// <summary>The Quick Info line of a package whose installed version breaks a rule.</summary>
     public static string OrgVersionViolationLine(VersionViolation violation) => violation switch
     {
         VersionViolation.DeniedVersion => "Installed version: denied",
@@ -103,7 +102,7 @@ public static class DeposStrings
     public const string OrgBadgeDepos = "Depos";
     public const string OrgResultAllowed = "Allowed";
     public const string OrgResultDenied = "Denied";
-    public const string OrgResultUnlisted = "Not listed";
+    public const string OrgResultUnlisted = "Not reviewed";
     public static string OrgAllowlistLine(string result) => $"Allowlist: {result}";
     public static string OrgReceived(string time) => $"Updated from Depos at {time}";
     public const string OrgOpenWeb = "Open in Depos";

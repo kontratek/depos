@@ -222,7 +222,6 @@ export const S = {
   // Org mode: the notes in Depos are the notes (docs/format.md, "The organization layer").
   orgDiagSource: 'Depos (organization)',
   orgDenied: (name: string, org: string) => `${name} is denied in ${org}.`,
-  orgUnlisted: (name: string, org: string) => `${name} is not listed in the allowlist of ${org}.`,
   orgOutdated: (name: string, org: string, installed: string, latest: string, behind: string) =>
     `${name} ${installed} is ${behind} behind the newest version, ${latest}. The version rule of ${org} does not allow this.`,
   orgResultOutdated: 'Outdated',
@@ -248,7 +247,7 @@ export const S = {
   orgBadgeDepos: 'Depos',
   orgResultAllowed: 'Allowed',
   orgResultDenied: 'Denied',
-  orgResultUnlisted: 'Not listed',
+  orgResultUnlisted: 'Not reviewed',
   orgAllowlistLine: (result: string) => `Allowlist: ${result}`,
   orgReceived: (time: string) => `Updated from Depos at ${time}`,
   orgOpenWeb: 'Open in Depos',

@@ -15,11 +15,9 @@ import dev.pacmon.jetbrains.depos.VersionViolation
 import dev.pacmon.jetbrains.service.PacmonProjectService
 
 /**
- * The organization's allowlist at the manifest line, in org mode: a Denied or Not
- * listed package is a warning in an ecosystem set to Audit and an error in one set
- * to Enforce — what the VS Code extension's `orgDiagnostics.ts` puts in Problems.
- * Allowed packages stay quiet, and an ecosystem Depos does not audit shows nothing.
- * An Allowed package whose installed version Depos says is denied, vulnerable or past
+ * The organization's allowlist at the manifest line, in org mode: a Denied
+ * package is a warning in Audit and an error in Enforce — what the VS Code extension's `orgDiagnostics.ts` puts in Problems.
+ * An installed version that Depos says is denied, vulnerable or past
  * the version rule is marked the same way, naming the worst; its version is the one of
  * Depos's last scan, so an unpushed update does not clear it.
  *
@@ -40,8 +38,7 @@ class PacmonAllowlistAnnotator : Annotator {
             val name = dependency.displayName
             val message = when (result.kind) {
                 OrgResult.Kind.DENIED -> DeposStrings.orgDenied(name, orgName)
-                OrgResult.Kind.UNLISTED -> DeposStrings.orgUnlisted(name, orgName)
-                OrgResult.Kind.ALLOWED -> {
+                OrgResult.Kind.ALLOWED, OrgResult.Kind.UNLISTED -> {
                     val (violation, version) = org.versionViolation(manifest, dependency.name) ?: continue
                     when (violation) {
                         VersionViolation.DENIED_VERSION -> DeposStrings.orgDeniedVersion(name, orgName)

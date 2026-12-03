@@ -70,7 +70,7 @@ public sealed class OrgLayerTests
     {
         var result = Layer().Result("nuget", "Polly");
         Assert.AreEqual(new OrgResult(OrgResultKind.Unlisted, PolicyMode.Enforce), result);
-        Assert.IsTrue(result!.IsViolation);
+        Assert.IsFalse(result!.IsViolation);
     }
 
     [TestMethod]
@@ -101,7 +101,7 @@ public sealed class OrgLayerTests
         Assert.AreEqual("Allowlist: Allowed", allowed.Tooltip());
 
         var unlisted = OrgView.Of(Layer(), "https://depos.example.com", received, "nuget", "Polly", _ => "10:00")!;
-        Assert.AreEqual("Allowlist: Not listed", unlisted.Line());
+        Assert.AreEqual("Allowlist: Not reviewed", unlisted.Line());
 
         Assert.IsNull(OrgView.Of(Layer(), "https://depos.example.com", received, "cargo", "serde", _ => "10:00"));
     }
@@ -141,12 +141,21 @@ public sealed class OrgLayerTests
     }
 
     [TestMethod]
-    public void OnlyAnAllowedPackageIsMarkedForTheVersionRule()
+    public void TheVersionRuleDoesNotDuplicateAPackageDenial()
     {
         var layer = new OrgLayer(OrgLayers.Parse(DeposJson.Parse(Versioned()))!);
         Assert.AreEqual(VersionViolation.Outdated, layer.VersionViolationOf("nuget", "Serilog"));
         Assert.IsNull(layer.VersionViolationOf("nuget", "left-pad"));
         Assert.IsNull(layer.VersionViolationOf("nuget", "Polly"));
+    }
+
+    [TestMethod]
+    public void AnUnreviewedPackageCanBreakTheVersionRule()
+    {
+        const string packages = """[{"ecosystem":"nuget","noteKey":"polly","installedVersion":"7.0.0","latestVersion":"8.0.0","updateKind":"major","outdated":true,"risk":null}]""";
+        var layer = new OrgLayer(OrgLayers.Parse(DeposJson.Parse(Versioned(packages)))!);
+        Assert.AreEqual(OrgResultKind.Unlisted, layer.Result("nuget", "Polly")?.Kind);
+        Assert.AreEqual(VersionViolation.Outdated, layer.VersionViolationOf("nuget", "Polly"));
     }
 
     [TestMethod]

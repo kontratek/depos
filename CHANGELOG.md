@@ -7,12 +7,15 @@
 
 ## Unreleased
 
+- **Not reviewed is a package status.** Packages waiting for an allowlist
+  decision show their status in package information. Editor diagnostics report
+  denied packages and installed versions that break a policy rule.
+
 - **Allowlist marks are errors.** Depos no longer has a policy mode (Off,
   Audit, Enforce) per ecosystem: it checks every package of every added
-  repository. So Denied and Not listed packages, and Allowed packages whose
-  installed version breaks a rule, are marked at their manifest line as an
-  error. The hover, the note editor and the badge's tooltip no longer end their
-  lines with "(Audit)" or "(Enforce)": "Allowlist: Not listed", not
+  repository. Denied packages and installed versions that break a policy rule
+  are marked as errors. The hover, the note editor and the badge's tooltip no longer end their
+  lines with "(Audit)" or "(Enforce)": "Allowlist: Not reviewed", replacing
   "Allowlist: Not listed (Enforce)". The same in JetBrains IDEs and Visual
   Studio.
 

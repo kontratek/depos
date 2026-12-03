@@ -62,10 +62,10 @@ class OrgLayerTest {
     }
 
     @Test
-    fun `a package without a decision is not listed, and that is a violation`() {
+    fun `a package without a decision waits for review`() {
         val result = layer().result(ManifestKind.NPM, "react")
         assertEquals(OrgResult(OrgResult.Kind.UNLISTED, PolicyMode.ENFORCE), result)
-        assertTrue(result!!.isViolation)
+        assertFalse(result!!.isViolation)
     }
 
     @Test
@@ -107,7 +107,7 @@ class OrgLayerTest {
         assertEquals("Allowlist: Allowed", allowed.line())
 
         val unlisted = OrgView.of(layer(), "https://depos.example.com", received, ManifestKind.NPM, "react", { "10:00" })!!
-        assertEquals("Allowlist: Not listed", unlisted.line())
+        assertEquals("Allowlist: Not reviewed", unlisted.line())
 
         assertNull(OrgView.of(layer(), "https://depos.example.com", received, ManifestKind.CARGO, "serde", { "10:00" }))
     }

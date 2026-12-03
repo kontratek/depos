@@ -6,9 +6,9 @@ namespace Depos.VisualStudio;
 /// <summary>
 /// The Error List entries of the open manifests and notes files: the same
 /// problems their squiggles show (<see cref="DeposRuntime.Problems"/>), so a
-/// Denied package, a Not listed one and a notes file Depos replaces are listed
+/// Denied packages and notes files Depos replaces are listed
 /// with the build's errors. The code of each is in its help keyword, as VS
-/// Code's diagnostic codes: <c>org-denied</c>, <c>org-not-listed</c>,
+/// Code's diagnostic codes: <c>org-denied</c>,
 /// <c>org-mode-notes-file</c>, or the lint finding's kind.
 /// </summary>
 internal sealed class DeposErrorList : IDisposable

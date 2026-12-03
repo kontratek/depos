@@ -51,7 +51,6 @@ object DeposStrings {
 
     // ── Allowlist ────────────────────────────────────────────────────────────
     fun orgDenied(name: String, org: String): String = "$name is denied in $org."
-    fun orgUnlisted(name: String, org: String): String = "$name is not listed in the allowlist of $org."
     fun orgOutdated(name: String, org: String, installed: String, latest: String, behind: String): String =
         "$name $installed is $behind behind the newest version, $latest. The version rule of $org does not allow this."
     const val orgResultOutdated = "Outdated"
@@ -60,14 +59,14 @@ object DeposStrings {
     fun orgVulnerable(name: String, org: String): String =
         "The installed version of $name has a known vulnerability of critical or high severity. The vulnerability rule of $org does not allow this."
 
-    /** The badge of an Allowed package whose installed version breaks a rule. */
+    /** The badge of a package whose installed version breaks a rule. */
     fun orgVersionViolationResult(violation: VersionViolation): String = when (violation) {
         VersionViolation.DENIED_VERSION -> "Denied version"
         VersionViolation.VULNERABLE -> "Vulnerable"
         VersionViolation.OUTDATED -> orgResultOutdated
     }
 
-    /** The quick documentation line of an Allowed package whose installed version breaks a rule. */
+    /** The quick documentation line of a package whose installed version breaks a rule. */
     fun orgVersionViolationLine(violation: VersionViolation): String = when (violation) {
         VersionViolation.DENIED_VERSION -> "Installed version: denied"
         VersionViolation.VULNERABLE -> "Installed version: known critical or high vulnerability"
@@ -95,7 +94,7 @@ object DeposStrings {
     const val orgBadgeDepos = "Depos"
     const val orgResultAllowed = "Allowed"
     const val orgResultDenied = "Denied"
-    const val orgResultUnlisted = "Not listed"
+    const val orgResultUnlisted = "Not reviewed"
     fun orgAllowlistLine(result: String): String = "Allowlist: $result"
     fun orgReceived(time: String): String = "Updated from Depos at $time"
     const val orgOpenWeb = "Open in Depos"

@@ -32,7 +32,7 @@ public sealed record OrgPackageVersion(
     bool DeniedVersion = false,
     bool Vulnerable = false);
 
-/// <summary>What an Allowed package's installed version breaks, the worst first.</summary>
+/// <summary>What a package's installed version breaks, the worst first.</summary>
 public enum VersionViolation
 {
     DeniedVersion,
@@ -61,8 +61,8 @@ public enum OrgResultKind
 
 public sealed record OrgResult(OrgResultKind Kind, PolicyMode Mode)
 {
-    /// <summary>A violation is shown at the manifest line: Denied or Not listed.</summary>
-    public bool IsViolation => Kind != OrgResultKind.Allowed;
+    /// <summary>Whether the package decision is a violation.</summary>
+    public bool IsViolation => Kind == OrgResultKind.Denied;
 }
 
 /// <summary>
@@ -213,13 +213,14 @@ public sealed class OrgLayer
         versions.TryGetValue(DeposJson.LookupKey(ecosystem, DeposEcosystems.NormalizeName(name, ecosystem)), out var version) ? version : null;
 
     /// <summary>
-    /// What an Allowed package's installed version breaks, marked at its line: a denied
+    /// What a package's installed version breaks, marked at its line: a denied
     /// version first, then a vulnerable one, then the version rule. A Denied or Not
     /// listed package is marked for that, once, as Depos counts it.
     /// </summary>
     public VersionViolation? VersionViolationOf(string ecosystem, string name)
     {
-        if (Result(ecosystem, name)?.Kind != OrgResultKind.Allowed || Version(ecosystem, name) is not { } version) return null;
+        if (Result(ecosystem, name) is not { } result || result.Kind == OrgResultKind.Denied
+            || Version(ecosystem, name) is not { } version) return null;
         if (version.DeniedVersion) return VersionViolation.DeniedVersion;
         if (version.Vulnerable) return VersionViolation.Vulnerable;
         return version.Outdated ? VersionViolation.Outdated : null;

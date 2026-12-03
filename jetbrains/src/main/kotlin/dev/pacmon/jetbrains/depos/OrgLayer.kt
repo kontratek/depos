@@ -47,7 +47,7 @@ data class OrgPackageVersion(
     val vulnerable: Boolean = false,
 )
 
-/** What an Allowed package's installed version breaks, the worst first. */
+/** What a package's installed version breaks, the worst first. */
 enum class VersionViolation { DENIED_VERSION, VULNERABLE, OUTDATED }
 
 data class OrgContextData(
@@ -63,8 +63,8 @@ data class OrgContextData(
 data class OrgResult(val kind: Kind, val mode: PolicyMode) {
     enum class Kind { ALLOWED, DENIED, UNLISTED }
 
-    /** A violation is shown at the manifest line: Denied or Not listed. */
-    val isViolation: Boolean get() = kind != Kind.ALLOWED
+    /** Whether the package decision is a violation. */
+    val isViolation: Boolean get() = kind == Kind.DENIED
 }
 
 object OrgLayers {
@@ -184,12 +184,13 @@ class OrgLayer(val data: OrgContextData) {
         versions[DeposJson.lookupKey(ecosystem.id, ManifestRegistry.normalizeName(name, ecosystem))]
 
     /**
-     * What an Allowed package's installed version breaks, marked at its line: a denied
+     * What a package's installed version breaks, marked at its line: a denied
      * version first, then a vulnerable one, then the version rule. A Denied or Not
      * listed package is marked for that, once, as Depos counts it.
      */
     fun versionViolation(ecosystem: ManifestKind, name: String): VersionViolation? {
-        if (result(ecosystem, name)?.kind != OrgResult.Kind.ALLOWED) return null
+        val result = result(ecosystem, name) ?: return null
+        if (result.kind == OrgResult.Kind.DENIED) return null
         val version = version(ecosystem, name) ?: return null
         return when {
             version.deniedVersion -> VersionViolation.DENIED_VERSION
@@ -208,11 +209,11 @@ class OrgLayer(val data: OrgContextData) {
 data class OrgView(
     /** null when the package's ecosystem is not audited. */
     val kind: OrgResult.Kind?,
-    /** "Allowed", "Denied" or "Not listed"; null when not audited. */
+    /** "Allowed", "Denied" or "Not reviewed"; null when not audited. */
     val result: String?,
     /** The installed and newest version at Depos's last scan, when Depos knows one. */
     val version: String?,
-    /** Allowed, but its installed version is denied, vulnerable or past the version rule: the worst one. */
+    /** Its installed version is denied, vulnerable or past the version rule: the worst one. */
     val versionViolation: VersionViolation?,
     val risk: String?,
     /** "High", "Medium", "Low" or "Unknown". */
