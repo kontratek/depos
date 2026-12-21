@@ -1,0 +1,15 @@
+# Dependabot looks only at this repository's real dependencies. Everything under
+# fixtures/ is test data for Depos's own manifest parsers — one file per
+# ecosystem, not a dependency we ship — so those paths are excluded before
+# Dependabot parses them.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    # No version-update pull requests for now. Security updates are not affected
+    # by this limit; raise it to open version-update pull requests again.
+    open-pull-requests-limit: 0
+    exclude-paths:
+      - "fixtures/**"
