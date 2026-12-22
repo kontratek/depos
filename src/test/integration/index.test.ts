@@ -581,7 +581,7 @@ suite('depos integration', () => {
     const doc = await vscode.workspace.openTextDocument(notes);
     const editor = await vscode.window.showTextDocument(doc);
     // Force one real diagnostic so we know the refresh has run.
-    const line = doc.getText().split(/\r?\n/).findIndex((l) => l.startsWith('- verified: 4.19.2'));
+    const line = doc.getText().split(/\r?\n/).findIndex((l) => l.startsWith('- verified: 5.3.0'));
     assert.ok(line > 0, 'fixture changed: no express agent block');
     await editor.edit((b) => {
       b.insert(new vscode.Position(line, 0), '- dafdsf: fdsaf\n');
@@ -615,7 +615,7 @@ suite('depos integration', () => {
     const editor = await vscode.window.showTextDocument(doc);
     const lines = doc.getText().split(/\r?\n/);
     const humanLine = lines.findIndex((l) => l.startsWith('Do not upgrade to v5'));
-    const verifiedLine = lines.findIndex((l) => l.startsWith('- verified: 4.19.2'));
+    const verifiedLine = lines.findIndex((l) => l.startsWith('- verified: 5.3.0'));
     assert.ok(humanLine > 0 && verifiedLine > humanLine, 'fixture changed');
     await editor.edit((b) => {
       b.insert(new vscode.Position(humanLine, 0), '### Known quirks\n');
@@ -661,7 +661,7 @@ suite('depos integration', () => {
     const notes = fixtureUri('.pacmon', 'DEPENDENCY-NOTES.md');
     const doc = await vscode.workspace.openTextDocument(notes);
     const editor = await vscode.window.showTextDocument(doc);
-    const line = doc.getText().split(/\r?\n/).findIndex((l) => l.startsWith('- verified: 4.19.2'));
+    const line = doc.getText().split(/\r?\n/).findIndex((l) => l.startsWith('- verified: 5.3.0'));
     assert.ok(line > 0, 'fixture changed: no express agent block');
     await editor.edit((b) =>
       b.insert(new vscode.Position(line, 0), '- dafdsf: fdsaf\n- contraint: stay on ^4\n'),

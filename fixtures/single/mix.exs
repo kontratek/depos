@@ -7,7 +7,7 @@ defmodule PacmonFixture.MixProject do
 
   defp deps do
     [
-      {:phoenix, "~> 1.8"},
+      {:phoenix, "~> 1.8.19"},
       {:ecto_sql, "~> 3.13"},
       {:wallaby, "~> 0.30", only: :test}
     ]
