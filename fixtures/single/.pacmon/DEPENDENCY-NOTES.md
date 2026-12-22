@@ -85,7 +85,7 @@ tracked in SEC-1301; until it lands, `^4` is intentional.
 - exposure: untrusted-input
 - log: 2026-03 agent tried 5.0.1, 14 auth tests failed, reverted (PR #402)
 - links: https://expressjs.com/en/guide/migrating-5.html
-- verified: 4.19.2
+- verified: 5.3.0
 
 
 
@@ -99,7 +99,7 @@ for anything new, and remove this once both call sites are migrated.
 - purpose: two helpers, `debounce` and `groupBy`
 - remove-when: both call sites use native code (two left, #882)
 - alternatives: native `Object.groupBy` (accepted 2026-01; blocked on Node 20 support until Q3)
-- verified: 4.17.21
+- verified: 4.18.1
 
 ## moment
 
@@ -172,7 +172,7 @@ Unit test runner — fast, ESM-native, same config as the build.
 
 - purpose: unit test runner
 - runtime: dev
-- verified: 3.2.4
+- verified: 5.1.2
 
 ## zod
 
@@ -184,5 +184,5 @@ Runtime validation at every trust boundary (HTTP bodies, env, config files).
 - constraint: same major as @acme/telemetry, which re-exports zod types
 - bump-with: @acme/telemetry
 - exposure: untrusted-input
-- verified: 3.25.0
+- verified: 4.6.7
 
